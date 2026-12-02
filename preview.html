@@ -538,7 +538,7 @@ async function renderProject(){
     video.src=videoURL(ver.asset);
   }catch(e){wrap.textContent="";wrap.append(el("div",{class:"hint",style:"position:static;padding:30px",text:"הסרטון של הגרסה הזו לא נמצא בדפדפן. אפשר להעלות גרסה חדשה."}));return}
   video.addEventListener("loadedmetadata",()=>{V.dur=video.duration;V.vw=video.videoWidth||16;V.vh=video.videoHeight||9;fit();updateUI();renderTimeline()});
-  video.addEventListener("loadeddata",()=>{if(!ver.fpsAuto)detectFps(ver)});
+  video.addEventListener("loadeddata",()=>{if(video.currentTime<0.01)video.currentTime=0.5/V.fps;if(!ver.fpsAuto)detectFps(ver)});
   video.addEventListener("timeupdate",updateUI);
   video.addEventListener("seeked",updateUI);
   video.addEventListener("play",()=>{playBtn.textContent="";playBtn.append(ic("pause"));clearPending(true)});
