@@ -382,7 +382,7 @@ async function renderProject(){
 
   const head=el("div",{class:"head"});
   els.head=head;
-  const video=el("video",{playsinline:true,preload:"auto"});
+  const video=el("video",{playsinline:true,preload:"auto",crossorigin:"anonymous"});
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   const stage=el("div",{class:"stage"},video,svg);
   const hint=el("div",{class:"hint",text:"עצרו על פריים וגררו עיגול על הבעיה"});
