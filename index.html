@@ -223,8 +223,31 @@ function uploadVideo(path,blob,onProg){
     x.send(blob);
   });
 }
-let onProg=null;
+let stageCb=null;
+const stage=t=>{$("#status").textContent=t;if(stageCb)stageCb(t)};
+const MB=1024*1024;
+async function compressVideo(blob){
+  if(typeof VideoEncoder==="undefined"||typeof VideoDecoder==="undefined")throw new Error("הדפדפן הזה לא תומך בדחיסה. פתחו ב-Chrome, או העלו גרסת תצוגה קטנה מ-50MB");
+  stage("טוען את מנוע הדחיסה...");
+  const mb=await import("https://cdn.jsdelivr.net/npm/mediabunny@1/+esm");
+  const input=new mb.Input({source:new mb.BlobSource(blob),formats:mb.ALL_FORMATS});
+  const dur=await input.computeDuration();
+  const vt=await input.getPrimaryVideoTrack();
+  if(!vt||!dur)throw new Error("לא הצלחתי לקרוא את הסרטון");
+  const portrait=vt.displayHeight>vt.displayWidth;
+  const audioBits=128000,budget=44*MB*8;
+  const videoBits=Math.max(250000,Math.min(8000000,Math.floor(budget/dur-audioBits)));
+  const short=videoBits>=1500000?720:videoBits>=700000?540:videoBits>=400000?432:360;
+  let h=portrait?Math.round(short*16/9):short;h-=h%2;
+  const output=new mb.Output({format:new mb.Mp4OutputFormat(),target:new mb.BufferTarget()});
+  const conv=await mb.Conversion.init({input,output,video:{height:h,bitrate:videoBits,codec:"avc"},audio:{bitrate:audioBits,codec:"aac"}});
+  if(!conv.isValid)throw new Error("הדחיסה לא נתמכת עבור הקובץ הזה");
+  conv.onProgress=p=>stage("דוחס את הסרטון... "+Math.round(p*100)+"%");
+  await conv.execute();
+  return new Blob([output.target.buffer],{type:"video/mp4"});
+}
 function applyServer(list){
+  const hadData=snap.proj.size>0||snap.notes.size>0,prev=new Set(snap.notes.keys());
   snap.proj=new Set();snap.vers=new Map();snap.notes=new Map();
   const next=[];
   for(const sp of list){
@@ -236,6 +259,7 @@ function applyServer(list){
     p.notes.forEach(n=>snap.notes.set(n.id,{fixed:!!n.fixed,rep:n.replies.length}));
   }
   db.projects=next;
+  if(CAN&&hadData){let fresh=0;next.forEach(p=>p.notes.forEach(n=>{if(!prev.has(n.id))fresh++}));if(fresh){beep();toast(fresh===1?"הערה חדשה מלקוח":fresh+" הערות חדשות מלקוחות")}}
   if(!db.projects.find(p=>p.id===db.active))db.active=db.projects[0]?db.projects[0].id:null;
   renderSide();
   if(VIEW==="setup")return;
@@ -300,7 +324,13 @@ function resetV(){V={url:null,verId:null,fps:25,dur:0,vw:16,vh:9,pending:null,fi
 resetV();
 
 /* ---------- sidebar ---------- */
+function updateTitle(){
+  const open=db.projects.reduce((a,p)=>a+p.notes.filter(n=>!n.fixed).length,0);
+  document.title=(CAN&&open>0?"("+open+") ":"")+"Client Notes";
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.5);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 function renderSide(){
+  updateTitle();
   const box=$("#clients");box.textContent="";
   $("#clientCount").textContent=db.projects.length;
   if(!db.projects.length){box.append(el("div",{class:"empty",text:"עדיין אין פרויקטים. פותחים פרויקט חדש ומעלים אליו את הסרטון."}));return}
@@ -331,12 +361,12 @@ function renderSetup(forProj){
     const client=f.client.value.trim(),name=f.name.value.trim();
     if(!client||!name){err.textContent="חסר שם לקוח או שם פרויקט";return}
     if(!setupFile){err.textContent="צריך להעלות סרטון";return}
-    btn.disabled=true;btn.textContent="מעלה את הסרטון...";onProg=pc=>{btn.textContent="מעלה את הסרטון... "+pc+"%"};
+    btn.disabled=true;btn.textContent="מעלה את הסרטון...";stageCb=t=>{btn.textContent=t};
     try{
       const p={id:uid(),client,name,price:f.price.value.trim(),due:f.due.value,versions:[],notes:[],cur:null,created:Date.now()};
       const v=await makeVersion(setupFile,1);p.versions.push(v);p.cur=v.id;
-      db.projects.push(p);db.active=p.id;save();openProject(p.id);
-    }catch(e){err.textContent="לא הצלחתי לשמור את הסרטון: "+(e&&e.message||e);btn.disabled=false;btn.textContent="פתיחת פרויקט"}
+      stageCb=null;db.projects.push(p);db.active=p.id;save();openProject(p.id);
+    }catch(e){stageCb=null;err.textContent="לא הצלחתי לשמור את הסרטון: "+(e&&e.message||e);btn.disabled=false;btn.textContent="פתיחת פרויקט"}
   }});
   main.append(el("div",{class:"setup"},el("div",{class:"card"},
     el("h2",{text:"פתיחת פרויקט תיקונים"}),
@@ -350,9 +380,12 @@ function renderSetup(forProj){
 }
 async function makeVersion(blob,num){
   const id=uid();let asset=null;
-  if(blob.size>50*1024*1024)throw new Error("הסרטון גדול מ-50MB ("+Math.round(blob.size/1048576)+"MB). אפשר להעלות רק גרסת תצוגה מכווצת");
+  if(blob.size>45*MB){
+    try{blob=await compressVideo(blob)}catch(e){throw new Error("הסרטון גדול מ-50MB והדחיסה נכשלה ("+(e&&e.message||e)+"). ייצאו גרסת תצוגה קטנה יותר")}
+  }
+  if(blob.size>50*MB)throw new Error("גם אחרי דחיסה הסרטון גדול מ-50MB ("+Math.round(blob.size/MB)+"MB). ייצאו גרסת תצוגה קצרה או קטנה יותר");
   asset=await rpc("owner_new_slot",{code:CODE});
-  await uploadVideo(asset,blob,onProg);
+  await uploadVideo(asset,blob,pc=>stage("מעלה את הסרטון... "+pc+"%"));
   const url=URL.createObjectURL(blob);
   let thumb="",fps=25;
   try{
@@ -643,9 +676,9 @@ function saveFile(){
 $("#newProj").addEventListener("click",()=>{if(els.video)els.video.pause();renderSetup(true)});
 $("#verFile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";const p=proj();if(!f||!p)return;
-  toast("שומר גרסה חדשה...");
+  toast("מעבד את הגרסה החדשה...");
   try{const v=await makeVersion(f,p.versions.length+1);p.versions.push(v);p.cur=v.id;save();renderProject();renderSide();toast("נוספה גרסה "+v.label)}
-  catch(err){toast("לא הצלחתי לשמור את הגרסה")}
+  catch(err){toast(err&&err.message?err.message:"לא הצלחתי לשמור את הגרסה")}
 });
 document.addEventListener("keydown",e=>{
   const t=e.target,tag=t&&t.tagName;
