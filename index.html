@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Notes · מסמך תיקונים ללקוח</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--blue-d:#1d4ed8;--blue-l:#eff4ff;--line:#e3e7ee;--text:#18202e;--mute:#6b7487;--yel:#fff4cc;--yel-t:#8a6100;--grn:#dff6e6;--grn-t:#17703a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Assistant,system-ui,sans-serif;background:#fff;color:var(--text);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.top{height:46px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.top .logo{width:22px;height:22px;border-radius:6px;background:var(--blue);display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.top h1{font-size:15px;margin:0;font-weight:700}
+.top .status{color:var(--mute);font-size:12px;margin-inline-start:auto;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22a55a;display:inline-block}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:260px 1fr}
+.side{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#fbfcfe}
+.sec{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mute);padding:12px 14px 8px}
+.cnt{background:#eef1f6;border-radius:99px;padding:0 7px;font-size:11px;color:var(--mute);font-family:var(--mono)}
+.clients{flex:1;overflow:auto;padding:0 10px 10px}
+.cl{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.cl:hover{border-color:#c5cee0}.cl.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}
+.cl b{display:block;font-size:14px}.cl small{color:var(--mute);display:block;margin-top:1px}
+.cl .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--mute)}
+.bar{height:5px;background:#e9edf4;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.empty{color:var(--mute);padding:14px;font-size:13px;line-height:1.5}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;color:var(--text)}
+.btn:hover{background:#f4f6fa}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue-d)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.dng{color:#b42318}
+.side .foot{padding:10px;border-top:1px solid var(--line)}
+.side .foot .btn{width:100%}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--mute);direction:ltr;display:inline-block}
+.main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.setup{overflow:auto;padding:28px;display:flex;justify-content:center}
+.card{border:1px solid var(--line);border-radius:12px;background:#fff}
+.setup .card{width:560px;max-width:100%;padding:22px;align-self:flex-start}
+.setup h2{margin:0 0 4px;font-size:20px}.setup p{color:var(--mute);margin:0 0 16px}
+.f{display:grid;gap:5px;margin-bottom:12px}.f label{font-size:12px;font-weight:700;color:var(--mute)}
+.f input,.f select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+.f input:focus,.f select:focus,.noteform textarea:focus,.reply input:focus{outline:2px solid var(--blue-l);border-color:var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drop{border:1.5px dashed #b9c3d8;border-radius:10px;padding:16px;text-align:center;color:var(--mute);cursor:pointer;background:#fbfcfe}
+.drop.has{border-style:solid;border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.err{color:#b42318;font-size:12px;min-height:16px;margin-bottom:8px}
+.work{flex:1;min-height:0;display:flex;flex-direction:column}
+.head{display:flex;align-items:center;gap:18px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.head h2{margin:0;font-size:17px}.head .meta{color:var(--mute);font-size:12px}
+.head .prog{display:flex;align-items:center;gap:8px;min-width:150px}.head .prog .bar{flex:1;margin:0;width:90px}
+.vers{display:flex;gap:6px;align-items:center;margin-inline-start:auto}
+.ver{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:3px 9px 3px 5px;background:#fff;cursor:pointer;font-size:12px}
+.ver.on{border-color:var(--blue);background:var(--blue-l)}
+.ver img{width:22px;height:38px;object-fit:cover;border-radius:3px;background:#dfe5f0}
+.ver span{display:block;line-height:1.15}.ver small{color:var(--mute);display:block}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.pl{display:flex;flex-direction:column;min-height:0;padding:12px 16px;gap:10px;border-inline-end:1px solid var(--line)}
+.stagewrap{flex:1;min-height:0;display:grid;place-items:center;background:#0f1522;border-radius:10px;overflow:hidden;position:relative}
+.stage{position:relative}
+.stage video{width:100%;height:100%;display:block;background:#000}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.hint{position:absolute;bottom:8px;inset-inline:0;text-align:center;color:#c9d3ea;font-size:12px;pointer-events:none}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl .btn{padding:5px 10px}
+.tc{font-family:var(--mono);direction:ltr;font-size:13px;background:#f3f5fa;border:1px solid var(--line);border-radius:7px;padding:4px 9px;white-space:nowrap}
+.tc b{color:var(--blue)}
+.ctl select{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff;font-size:12px}
+.tip{color:var(--mute);font-size:12px;margin-inline-start:auto}
+.tl{position:relative;height:46px;border:1px solid var(--line);border-radius:9px;background:repeating-linear-gradient(90deg,#f6f8fc 0 1px,transparent 1px 10%);direction:ltr;cursor:pointer;flex:none}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--blue);pointer-events:none}
+.tl .ph:before{content:"";position:absolute;top:-1px;left:-4px;border:5px solid transparent;border-top-color:var(--blue)}
+.tl .mk{position:absolute;bottom:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#f5b400;border:2px solid #fff;box-shadow:0 0 0 1px #d99a00;cursor:pointer;z-index:2}
+.tl .mk.fx{background:#2fb86a;box-shadow:0 0 0 1px #1f8f50}
+.tl .mk:hover{transform:scale(1.25)}
+.np{display:flex;flex-direction:column;min-height:0}
+.nf{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.noteform textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:none;height:62px}
+.noteform .r{display:flex;gap:6px;align-items:center}
+.noteform select,.noteform input{border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff;font-size:12px;min-width:0}
+.noteform input{flex:1}
+.pend{font-size:12px;color:var(--blue);background:var(--blue-l);border-radius:7px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center}
+.flt{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mute)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.list{flex:1;overflow:auto;padding:10px 12px;display:grid;gap:10px;align-content:start}
+.note{border:1px solid var(--line);border-radius:10px;padding:9px;display:grid;gap:7px}
+.note.cur{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}
+.note .t{display:flex;gap:9px}
+.note img{width:72px;height:72px;object-fit:cover;border-radius:7px;background:#dfe5f0;cursor:pointer;flex:none}
+.note .body{min-width:0;flex:1}
+.note .tx{margin:3px 0;word-break:break-word;white-space:pre-wrap}
+.tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--mute)}
+.tag{border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+.tag.o{background:var(--yel);color:var(--yel-t)}.tag.f{background:var(--grn);color:var(--grn-t)}
+.tag.c{background:#eef1f6;color:var(--mute);font-weight:600}
+.reps{border-inline-start:2px solid var(--line);padding-inline-start:8px;display:grid;gap:3px;font-size:12px}
+.reps small{color:var(--mute)}
+.acts{display:flex;gap:6px;align-items:center}
+.reply{display:flex;gap:6px}.reply input{flex:1;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:12px;min-width:0}
+.bot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.bot .btn{flex:1;white-space:nowrap}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18202e;color:#fff;border-radius:9px;padding:8px 14px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.nonotes{color:var(--mute);text-align:center;padding:24px 8px}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}.app{grid-template-columns:200px 1fr}body{overflow:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">CN</div><h1>Client Notes</h1>
+  <span style="color:var(--mute);font-size:12px">מסמך תיקונים ללקוח</span>
+  <div class="status"><span class="dot"></span><span id="status">מתחבר...</span></div>
+</div>
+<div class="app">
+  <aside class="side">
+    <div class="sec">לקוחות <span class="cnt" id="clientCount">0</span></div>
+    <div class="clients" id="clients"></div>
+    <div class="foot"><button class="btn pri" id="newProj">+ פרויקט חדש</button></div>
+  </aside>
+  <section class="main" id="main"></section>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="verFile" accept="video/*" hidden>
+<script>
+(function(){
+"use strict";
+const CATS={cap:"כתוביות",zoom:"זום",sound:"סאונד",color:"צבע",cut:"קאט",other:"אחר"};
+const KEYS={
+  cap:["כתובית","כתוביות","טקסט","כתיב","שגיאת","מילה","פונט","גופן"],
+  zoom:["זום","קרוב","תקריב","הגדל","הקטן","פריים","מסגור","ממורכז"],
+  sound:["סאונד","קול","מוזיקה","מוסיקה","שיר","עוצמה","רעש","אודיו","שמע","ווליום","שקט","חזק"],
+  color:["צבע","צבעים","בהיר","כהה","חשוך","קונטרסט","גוון","רוויה","חם","קר","גריידינג","מואר"],
+  cut:["חיתוך","קאט","לחתוך","קצר","ארוך","מהר","איטי","להוריד","להוציא","מעבר","לקצר","הפסקה"]
+};
+const $=s=>document.querySelector(s);
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+const uid=()=>crypto.randomUUID();
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1800)}
+
+/* ---------- storage ---------- */
+const LS="clientnotes.v1";
+let db={projects:[],active:null,author:""};
+try{const s=localStorage.getItem(LS);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
+/* ---------- web backend: Supabase RPC. Owner = secret code, client = private link token ---------- */
+const SB="https://bwxnxqzwrpvifarrnwhp.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ3eG54cXp3cnB2aWZhcnJud2hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMDI3MjIsImV4cCI6MjExMTc3ODcyMn0.JnJGkdrl0DTwG5hKlUa5q29XWx0Ra6bNwB0DoK6PFNU";
+const TOKEN=new URLSearchParams(location.search).get("p");
+let CODE="";try{CODE=localStorage.getItem("cn.code")||""}catch(e){}
+let CAN=!TOKEN,VIEW="loading",rev=0,pushing=false,again=false,lastHash=null;
+const snap={proj:new Set(),vers:new Map(),notes:new Map()};
+const videoURL=path=>SB+"/storage/v1/object/public/videos/"+path;
+async function rpc(fn,args){
+  const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const t=await r.text();
+  if(!r.ok){const e=new Error(t);e.forbidden=/forbidden/.test(t);throw e}
+  return t?JSON.parse(t):null;
+}
+function save(){
+  rev++;
+  try{localStorage.setItem("cn.ui",JSON.stringify({active:db.active,author:db.author}))}catch(e){}
+  if(pushing){again=true;return}
+  flush();
+}
+async function flush(){
+  pushing=true;
+  try{await pushChanges();$("#status").textContent="מחובר · נשמר בענן"}
+  catch(e){$("#status").textContent="השמירה נכשלה, בדקו חיבור לאינטרנט";toast("השמירה נכשלה")}
+  pushing=false;
+  if(again){again=false;flush()}
+}
+function notePayload(n){return {id:n.id,ver:n.ver,t:n.t,frame:n.frame,circle:n.circle,cat:n.cat,text:n.text,author:n.author,img:n.img}}
+async function pushChanges(){
+  for(const p of db.projects){
+    if(CAN&&!snap.proj.has(p.id)){
+      p.token=await rpc("owner_create_project",{code:CODE,p:{id:p.id,client:p.client,name:p.name,price:p.price,due:p.due}});
+      snap.proj.add(p.id);
+    }
+    for(const v of p.versions){
+      if(!CAN)continue;
+      if(!snap.vers.has(v.id)){
+        await rpc("owner_add_version",{code:CODE,pid:p.id,v:{id:v.id,label:v.label,fps:v.fps,thumb:v.thumb,asset:v.asset}});
+        snap.vers.set(v.id,{fps:v.fps,set:false});
+      }
+      const s=snap.vers.get(v.id);
+      if(v.fpsAuto&&(!s.set||s.fps!==v.fps)){await rpc("owner_set_fps",{code:CODE,vid:v.id,f:v.fps});s.fps=v.fps;s.set=true}
+    }
+    for(const n of p.notes){
+      let s=snap.notes.get(n.id);
+      if(!s){
+        if(CAN)await rpc("owner_add_note",{code:CODE,pid:p.id,n:notePayload(n)});
+        else await rpc("client_add_note",{tok:TOKEN,n:notePayload(n)});
+        s={fixed:false,rep:0};snap.notes.set(n.id,s);
+      }
+      if(s.rep<n.replies.length){
+        for(const r of n.replies.slice(s.rep))await rpc("add_reply",{tok:TOKEN,code:CODE,note_id:n.id,r:{who:r.who,text:r.text}});
+        s.rep=n.replies.length;
+      }
+      if(CAN&&s.fixed!==!!n.fixed){await rpc("owner_set_fixed",{code:CODE,note_id:n.id,val:!!n.fixed});s.fixed=!!n.fixed}
+    }
+  }
+  if(CAN){
+    const have=new Set();db.projects.forEach(p=>p.notes.forEach(n=>have.add(n.id)));
+    for(const id of [...snap.notes.keys()])if(!have.has(id)){snap.notes.delete(id);await rpc("owner_delete_note",{code:CODE,note_id:id})}
+    const ids=new Set(db.projects.map(p=>p.id));
+    for(const id of [...snap.proj])if(!ids.has(id)){snap.proj.delete(id);await rpc("owner_delete_project",{code:CODE,pid:id})}
+  }
+}
+function uploadVideo(path,blob,onProg){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();x.open("POST",SB+"/storage/v1/object/videos/"+path);
+    x.setRequestHeader("apikey",KEY);x.setRequestHeader("Authorization","Bearer "+KEY);
+    x.setRequestHeader("Content-Type",blob.type||"video/mp4");
+    x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100))};
+    x.onload=()=>x.status<300?res():rej(new Error("upload "+x.status+" "+x.responseText));
+    x.onerror=()=>rej(new Error("network"));
+    x.send(blob);
+  });
+}
+let onProg=null;
+function applyServer(list){
+  snap.proj=new Set();snap.vers=new Map();snap.notes=new Map();
+  const next=[];
+  for(const sp of list){
+    const old=db.projects.find(x=>x.id===sp.id);
+    const p=Object.assign({},sp,{cur:old?old.cur:null});
+    if(!p.cur||!p.versions.find(v=>v.id===p.cur))p.cur=p.versions.length?p.versions[p.versions.length-1].id:null;
+    next.push(p);snap.proj.add(p.id);
+    p.versions.forEach(v=>snap.vers.set(v.id,{fps:v.fps,set:!!v.fpsAuto}));
+    p.notes.forEach(n=>snap.notes.set(n.id,{fixed:!!n.fixed,rep:n.replies.length}));
+  }
+  db.projects=next;
+  if(!db.projects.find(p=>p.id===db.active))db.active=db.projects[0]?db.projects[0].id:null;
+  renderSide();
+  if(VIEW==="setup")return;
+  if(!proj()){VIEW="empty";renderEmpty();return}
+  if(VIEW!=="project"){renderProject();return}
+  const p=proj();
+  if(!p.versions.find(v=>v.id===V.verId)){renderProject();return}
+  renderAll();
+}
+let polling=false;
+async function poll(){
+  if(polling||pushing)return;polling=true;const my=rev;
+  try{
+    const h=CAN?await rpc("owner_hash",{code:CODE}):await rpc("client_hash",{tok:TOKEN});
+    if(h!==lastHash||lastHash===null){
+      const data=CAN?await rpc("owner_list",{code:CODE}):await rpc("client_get",{tok:TOKEN});
+      if(rev===my&&!pushing){lastHash=h;applyServer(CAN?data:(data?[data]:[]));$("#status").textContent="מחובר · נשמר בענן"}
+    }
+    if(!CAN&&h==="none"&&VIEW!=="project"){$("#main").textContent="";$("#main").append(el("div",{class:"setup"},el("div",{class:"card"},el("h2",{text:"הקישור לא תקין"}),el("p",{text:"בקשו מהעורך קישור חדש."}))))}
+  }catch(e){
+    if(e.forbidden&&CAN){try{localStorage.removeItem("cn.code")}catch(x){}CODE="";lastHash=null;askCode("הקוד לא נכון")}
+    else $("#status").textContent="אין חיבור לשרת, מנסה שוב...";
+  }
+  polling=false;
+}
+function askCode(msg){
+  VIEW="code";const m=$("#main");m.textContent="";
+  const i=el("input",{type:"password",placeholder:"קוד כניסה",autocomplete:"off"});
+  const err=el("div",{class:"err",text:msg||""});
+  const go=async()=>{
+    const c=i.value.trim();if(!c)return;
+    try{await rpc("owner_hash",{code:c});CODE=c;try{localStorage.setItem("cn.code",c)}catch(e){}VIEW="loading";lastHash=null;poll()}
+    catch(e){err.textContent=e.forbidden?"הקוד לא נכון":"אין חיבור לשרת"}
+  };
+  i.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  m.append(el("div",{class:"setup"},el("div",{class:"card"},el("h2",{text:"כניסה לעורך"}),el("p",{text:"הכניסו את קוד הכניסה שלכם. הוא נשמר בדפדפן הזה."}),el("div",{class:"f"},el("label",{text:"קוד כניסה"}),i),err,el("button",{class:"btn pri",text:"כניסה",onclick:go}))));
+  i.focus();
+}
+function renderEmpty(){
+  const m=$("#main");m.textContent="";
+  m.append(el("div",{class:"setup"},el("div",{class:"card"},el("h2",{text:CAN?"עדיין אין פרויקטים":"עדיין אין סרטון בפרויקט הזה"}),el("p",{text:CAN?"פותחים פרויקט חדש ומעלים אליו את הסרטון.":"כשהעורך יעלה סרטון הוא יופיע כאן."}))));
+}
+let idb=null;
+function openIDB(){return new Promise((res,rej)=>{if(idb)return res(idb);const r=indexedDB.open("clientnotes",1);r.onupgradeneeded=()=>r.result.createObjectStore("v");r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>rej(r.error)})}
+async function putVideo(id,blob){const d=await openIDB();return new Promise((res,rej)=>{const t=d.transaction("v","readwrite");t.objectStore("v").put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function getVideo(id){const d=await openIDB();return new Promise((res,rej)=>{const r=d.transaction("v").objectStore("v").get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function delVideo(id){const d=await openIDB();return new Promise(res=>{const t=d.transaction("v","readwrite");t.objectStore("v").delete(id);t.oncomplete=res;t.onerror=res})}
+
+/* ---------- helpers ---------- */
+const proj=()=>db.projects.find(p=>p.id===db.active);
+const openCount=p=>p.notes.filter(n=>!n.fixed).length;
+function fmtT(t){t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60),ms=Math.floor((t%1)*100);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(ms).padStart(2,"0")}
+function fmtShort(t){const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function fmtDate(ts){const d=new Date(ts);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")}
+function fmtDue(s){if(!s)return"";const [y,m,d]=s.split("-");return d+"."+m+"."+y}
+function detectCat(txt){let best="other",n=0;for(const c in KEYS){let k=0;for(const w of KEYS[c])if(txt.includes(w))k++;if(k>n){n=k;best=c}}return best}
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){const ta=el("textarea",{style:"position:fixed;opacity:0"});ta.value=text;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}ta.remove();return ok}}
+
+/* ---------- player state ---------- */
+let V=null; // current view state
+function resetV(){V={url:null,verId:null,fps:25,dur:0,vw:16,vh:9,pending:null,filter:"open",cat:"all"}}
+resetV();
+
+/* ---------- sidebar ---------- */
+function renderSide(){
+  const box=$("#clients");box.textContent="";
+  $("#clientCount").textContent=db.projects.length;
+  if(!db.projects.length){box.append(el("div",{class:"empty",text:"עדיין אין פרויקטים. פותחים פרויקט חדש ומעלים אליו את הסרטון."}));return}
+  for(const p of db.projects){
+    const total=p.notes.length,fx=total-openCount(p);
+    box.append(el("div",{class:"cl"+(p.id===db.active?" on":""),onclick:()=>openProject(p.id)},
+      el("b",{text:p.client}),el("small",{text:p.name}),
+      el("div",{class:"row"},el("span",{text:openCount(p)+" הערות פתוחות"}),el("span",{class:"mono",text:fx+"/"+total})),
+      el("div",{class:"bar"},el("i",{style:"width:"+(total?Math.round(fx/total*100):0)+"%"}))));
+  }
+}
+
+/* ---------- setup screen ---------- */
+let setupFile=null;
+function renderSetup(forProj){
+  VIEW="setup";setupFile=null;
+  const main=$("#main");main.textContent="";
+  const f={};
+  const err=el("div",{class:"err"});
+  const dropT=el("div",{text:forProj?"לחצו לבחירת סרטון (גרסה 1)":"לחצו לבחירת קובץ וידאו"});
+  const file=el("input",{type:"file",accept:"video/*",hidden:true});
+  const drop=el("div",{class:"drop",onclick:()=>file.click()},dropT);
+  file.addEventListener("change",()=>{setupFile=file.files[0]||null;drop.classList.toggle("has",!!setupFile);dropT.textContent=setupFile?setupFile.name:"לחצו לבחירת קובץ וידאו"});
+  drop.addEventListener("dragover",e=>e.preventDefault());
+  drop.addEventListener("drop",e=>{e.preventDefault();const fl=e.dataTransfer.files[0];if(fl&&fl.type.startsWith("video/")){setupFile=fl;drop.classList.add("has");dropT.textContent=fl.name}});
+  const inp=(k,label,type,ph)=>{f[k]=el("input",{type:type||"text",placeholder:ph||"",autocomplete:"off"});return el("div",{class:"f"},el("label",{text:label}),f[k])};
+  const btn=el("button",{class:"btn pri",text:"פתיחת פרויקט",onclick:async()=>{
+    const client=f.client.value.trim(),name=f.name.value.trim();
+    if(!client||!name){err.textContent="חסר שם לקוח או שם פרויקט";return}
+    if(!setupFile){err.textContent="צריך להעלות סרטון";return}
+    btn.disabled=true;btn.textContent="מעלה את הסרטון...";onProg=pc=>{btn.textContent="מעלה את הסרטון... "+pc+"%"};
+    try{
+      const p={id:uid(),client,name,price:f.price.value.trim(),due:f.due.value,versions:[],notes:[],cur:null,created:Date.now()};
+      const v=await makeVersion(setupFile,1);p.versions.push(v);p.cur=v.id;
+      db.projects.push(p);db.active=p.id;save();openProject(p.id);
+    }catch(e){err.textContent="לא הצלחתי לשמור את הסרטון: "+(e&&e.message||e);btn.disabled=false;btn.textContent="פתיחת פרויקט"}
+  }});
+  main.append(el("div",{class:"setup"},el("div",{class:"card"},
+    el("h2",{text:"פתיחת פרויקט תיקונים"}),
+    el("p",{text:"ממלאים את הפרטים ומעלים את הסרטון. הלקוח יסמן עליו תיקונים בדיוק על הפריים."}),
+    el("div",{class:"g2"},inp("client","שם הלקוח","text","למשל: שם העסק"),inp("name","שם הפרויקט","text","למשל: סרטון תדמית")),
+    el("div",{class:"g2"},inp("price","מחיר (בשקלים)","number","0"),inp("due","תאריך מסירה","date")),
+    el("div",{class:"f"},el("label",{text:"הסרטון"}),drop,file),
+    err,btn,
+    db.projects.length?el("button",{class:"btn",style:"margin-inline-start:8px",text:"חזרה",onclick:()=>{openProject(db.active||db.projects[0].id)}}):null)));
+  f.client.focus();
+}
+async function makeVersion(blob,num){
+  const id=uid();let asset=null;
+  if(blob.size>50*1024*1024)throw new Error("הסרטון גדול מ-50MB ("+Math.round(blob.size/1048576)+"MB). אפשר להעלות רק גרסת תצוגה מכווצת");
+  asset=await rpc("owner_new_slot",{code:CODE});
+  await uploadVideo(asset,blob,onProg);
+  const url=URL.createObjectURL(blob);
+  let thumb="",fps=25;
+  try{
+    const vid=el("video",{muted:true,playsinline:true,preload:"auto"});vid.src=url;
+    await new Promise((res,rej)=>{vid.onloadeddata=res;vid.onerror=()=>rej(new Error("הקובץ לא נקרא כווידאו"))});
+    vid.currentTime=Math.min(1,(vid.duration||1)/3);
+    await new Promise(r=>{vid.onseeked=r;setTimeout(r,1500)});
+    const c=document.createElement("canvas");const w=90;c.width=w;c.height=Math.round(w*vid.videoHeight/vid.videoWidth)||160;
+    c.getContext("2d").drawImage(vid,0,0,c.width,c.height);thumb=c.toDataURL("image/jpeg",.6);
+  }finally{URL.revokeObjectURL(url)}
+  return {id,label:"v"+num,date:Date.now(),fps,fpsAuto:false,thumb,size:blob.size,asset};
+}
+
+/* ---------- project screen ---------- */
+function openProject(id){
+  db.active=id;save();
+  const p=proj();if(!p){renderSetup();renderSide();return}
+  renderSide();renderProject();
+}
+let els={};
+async function renderProject(){
+  VIEW="project";
+  const p=proj();const main=$("#main");main.textContent="";
+  const ver=p.versions.find(v=>v.id===p.cur)||p.versions[p.versions.length-1];p.cur=ver.id;
+  if(V.url){URL.revokeObjectURL(V.url)}
+  const keepF=V.filter,keepC=V.cat;resetV();V.filter=keepF;V.cat=keepC;V.verId=ver.id;V.fps=ver.fps||25;
+
+  const head=el("div",{class:"head"});
+  els.head=head;
+  const video=el("video",{playsinline:true,preload:"auto"});
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const stage=el("div",{class:"stage"},video,svg);
+  const hint=el("div",{class:"hint",text:"עצרו על פריים וגררו עיגול על הבעיה"});
+  const wrap=el("div",{class:"stagewrap"},stage,hint);
+  els.video=video;els.svg=svg;els.stage=stage;els.wrap=wrap;
+
+  const tcEl=el("div",{class:"tc"});
+  const playBtn=el("button",{class:"btn",text:"נגן"});
+  const fpsSel=el("select",{title:"קצב פריימים"},...[24,25,30,50,60].map(n=>el("option",{value:n,text:n+" fps"})));
+  fpsSel.value=String(V.fps);
+  els.tc=tcEl;els.play=playBtn;els.fps=fpsSel;
+  const ctl=el("div",{class:"ctl"},
+    el("button",{class:"btn",title:"פריים אחורה",onclick:()=>step(-1)},"◀ ",el("kbd",{text:"←"})),
+    playBtn,
+    el("button",{class:"btn",title:"פריים קדימה",onclick:()=>step(1)},el("kbd",{text:"→"})," ▶"),
+    tcEl,fpsSel,
+    el("span",{class:"tip"},"קיצורים: ",el("kbd",{text:"←"})," ",el("kbd",{text:"→"})," פריים · ",el("kbd",{text:"Space"})," נגינה · ",el("kbd",{text:"Enter"})," הוספת הערה"));
+  const tl=el("div",{class:"tl"});const ph=el("div",{class:"ph"});tl.append(ph);els.tl=tl;els.ph=ph;
+  const pl=el("div",{class:"pl"},wrap,ctl,tl,el("div",{class:"tip",style:"margin:0",text:"טיפ: לחיצה על עיגול בציר הזמן קופצת ישר להערה."}));
+
+  const ta=el("textarea",{placeholder:"מה לתקן בפריים הזה?",id:"noteText"});
+  const catSel=el("select",{},el("option",{value:"auto",text:"קטגוריה: אוטומטי"}),...Object.keys(CATS).map(k=>el("option",{value:k,text:CATS[k]})));
+  const author=el("input",{placeholder:"מי כותב",value:db.author||p.client});
+  const pend=el("div",{class:"pend"});
+  els.ta=ta;els.cat=catSel;els.author=author;els.pend=pend;
+  const nf=el("div",{class:"nf noteform"},pend,ta,
+    el("div",{class:"r"},catSel,author,el("button",{class:"btn pri sm",text:"הוספת הערה",onclick:addNote})));
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addNote()}});
+  const flt=el("div",{class:"flt"});els.flt=flt;
+  const list=el("div",{class:"list"});els.list=list;
+  const bot=el("div",{class:"bot"},
+    el("button",{class:"btn pri",text:"העתקה לקלוד",onclick:copyOpen}),
+    el("button",{class:"btn",text:"שמירה לקובץ",onclick:saveFile}));
+  const np=el("div",{class:"np"},el("div",{class:"sec"},"הוספת הערה"),nf,el("div",{class:"sec",style:"padding-bottom:4px"},"הערות ",el("span",{class:"cnt",id:"noteCount",text:"0"})),flt,list,bot);
+  main.append(el("div",{class:"work"},head,el("div",{class:"cols"},pl,np)));
+
+  renderHead();renderFilters();renderNotes();renderPending();
+  // video
+  try{
+    video.src=videoURL(ver.asset);
+  }catch(e){wrap.textContent="";wrap.append(el("div",{class:"hint",style:"position:static;padding:30px",text:"הסרטון של הגרסה הזו לא נמצא בדפדפן. אפשר להעלות גרסה חדשה."}));return}
+  video.addEventListener("loadedmetadata",()=>{V.dur=video.duration;V.vw=video.videoWidth||16;V.vh=video.videoHeight||9;fit();updateUI();renderTimeline()});
+  video.addEventListener("loadeddata",()=>{if(!ver.fpsAuto)detectFps(ver)});
+  video.addEventListener("timeupdate",updateUI);
+  video.addEventListener("seeked",updateUI);
+  video.addEventListener("play",()=>{playBtn.textContent="עצירה";clearPending(true)});
+  video.addEventListener("pause",()=>{playBtn.textContent="נגן";updateUI()});
+  playBtn.addEventListener("click",togglePlay);
+  video.addEventListener("click",togglePlay);
+  fpsSel.addEventListener("change",()=>{V.fps=+fpsSel.value;ver.fps=V.fps;ver.fpsAuto=true;save();updateUI()});
+  tl.addEventListener("pointerdown",e=>{if(e.target.classList.contains("mk"))return;tlSeek(e);const mv=ev=>tlSeek(ev),up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up)};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+  svgDraw();
+  new ResizeObserver(fit).observe(wrap);
+}
+function detectFps(ver){
+  const v=els.video;if(!v.requestVideoFrameCallback)return;
+  let last=null,deltas=[],n=0;
+  const startT=v.currentTime;
+  const cb=(now,md)=>{
+    if(last!=null&&md>last)deltas.push(md-last);last=md;n++;
+    if(n<14&&!v.paused&&!v.ended)v.requestVideoFrameCallback(cb);
+    else{
+      const wasAuto=ver.fpsAuto;v.pause();v.currentTime=startT;
+      if(deltas.length>3&&!wasAuto){deltas.sort((a,b)=>a-b);const d=deltas[Math.floor(deltas.length/2)];const f=1/d;
+        const std=[24,25,30,50,60];let best=25,bd=1e9;for(const s of std){const x=Math.abs(s-f);if(x<bd){bd=x;best=s}}
+        if(bd<1.6){ver.fps=best;V.fps=best;els.fps.value=String(best);}}
+      ver.fpsAuto=true;save();updateUI();
+    }
+  };
+  v.muted=true;
+  v.play().then(()=>v.requestVideoFrameCallback(cb)).catch(()=>{ver.fpsAuto=true});
+  setTimeout(()=>{if(!ver.fpsAuto){ver.fpsAuto=true;v.pause()}},2500);
+}
+function fit(){
+  const w=els.wrap;if(!w||!els.stage)return;
+  const cw=w.clientWidth,ch=w.clientHeight;if(!cw||!ch)return;
+  const s=Math.min(cw/V.vw,ch/V.vh);
+  els.stage.style.width=Math.floor(V.vw*s)+"px";els.stage.style.height=Math.floor(V.vh*s)+"px";
+  drawSvg();
+}
+function curFrame(){return Math.floor(els.video.currentTime*V.fps+0.001)}
+function step(n){const v=els.video;v.pause();const f=Math.max(0,curFrame()+n);v.currentTime=Math.min(V.dur||1e9,(f+0.5)/V.fps)}
+function togglePlay(){const v=els.video;if(!v)return;v.muted=false;v.paused?v.play():v.pause()}
+function tlSeek(e){const r=els.tl.getBoundingClientRect();const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));els.video.pause();els.video.currentTime=x*V.dur}
+function updateUI(){
+  const v=els.video;if(!v)return;
+  const t=v.currentTime,f=curFrame();
+  els.tc.textContent="";els.tc.append(fmtT(t)," · פריים ",el("b",{text:String(f)}));
+  if(V.dur)els.ph.style.left=(t/V.dur*100)+"%";
+  drawSvg();
+  document.querySelectorAll(".note").forEach(n=>n.classList.toggle("cur",+n.dataset.frame===f));
+}
+
+/* ---------- circle drawing ---------- */
+function svgDraw(){
+  const svg=els.svg;let start=null;
+  const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,w:r.width,h:r.height}};
+  svg.addEventListener("pointerdown",e=>{
+    els.video.pause();svg.setPointerCapture(e.pointerId);const p=pt(e);start=p;V.pending={x:p.x,y:p.y,r:0,f:curFrame(),t:els.video.currentTime};drawSvg();renderPending()});
+  svg.addEventListener("pointermove",e=>{if(!start)return;const p=pt(e);const dx=(p.x-start.x)*p.w,dy=(p.y-start.y)*p.h;V.pending.r=Math.hypot(dx,dy)/p.w;drawSvg()});
+  const end=()=>{if(!start)return;start=null;if(V.pending&&V.pending.r<0.012)V.pending.r=0.05;drawSvg();renderPending();els.ta.focus()};
+  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+}
+function circleEl(c,cls){const w=els.svg.clientWidth,h=els.svg.clientHeight;
+  const ns="http://www.w3.org/2000/svg";const e=document.createElementNS(ns,"circle");
+  e.setAttribute("cx",c.x*w);e.setAttribute("cy",c.y*h);e.setAttribute("r",Math.max(4,c.r*w));
+  e.setAttribute("fill",cls==="p"?"rgba(37,99,235,.12)":"rgba(245,180,0,.12)");
+  e.setAttribute("stroke",cls==="p"?"#3b82f6":"#f5b400");e.setAttribute("stroke-width","3");
+  if(cls!=="p")e.setAttribute("stroke-dasharray","7 5");return e}
+function drawSvg(){
+  const svg=els.svg;if(!svg)return;svg.textContent="";
+  const p=proj();if(!p)return;const f=curFrame();
+  for(const n of p.notes)if(n.ver===V.verId&&n.circle&&!n.fixed&&Math.abs(n.frame-f)<=1&&!els.video.playing)svg.append(circleEl(n.circle,"n"));
+  if(V.pending&&V.pending.f===f)svg.append(circleEl(V.pending,"p"));
+}
+function clearPending(silent){V.pending=null;drawSvg();renderPending()}
+function renderPending(){
+  const d=els.pend;if(!d)return;d.textContent="";
+  if(V.pending){
+    d.append(el("span",{},"הערה על פריים ",el("b",{class:"mono",text:String(V.pending.f)})," · ",el("span",{class:"mono",text:fmtT(V.pending.t)})),
+      el("button",{class:"btn sm",text:"מחיקת העיגול",onclick:()=>clearPending()}));
+    d.style.display="flex";
+  }else{d.style.display="flex";d.append(el("span",{text:"עצרו על פריים כדי לסמן. אפשר גם בלי עיגול."}))}
+}
+
+/* ---------- notes ---------- */
+function snapshot(n){
+  const v=els.video,c=document.createElement("canvas");const w=240;c.width=w;c.height=Math.round(w*V.vh/V.vw);
+  const x=c.getContext("2d");x.drawImage(v,0,0,c.width,c.height);
+  if(n.circle){x.beginPath();x.arc(n.circle.x*c.width,n.circle.y*c.height,Math.max(4,n.circle.r*c.width),0,Math.PI*2);x.lineWidth=3;x.strokeStyle="#f5b400";x.stroke()}
+  return c.toDataURL("image/jpeg",.65);
+}
+function addNote(){
+  const p=proj();const text=els.ta.value.trim();
+  if(!text){els.ta.focus();toast("כתבו קודם מה לתקן");return}
+  els.video.pause();
+  const frame=V.pending?V.pending.f:curFrame();
+  const t=V.pending?V.pending.t:els.video.currentTime;
+  const circle=V.pending&&V.pending.f===curFrame()?{x:V.pending.x,y:V.pending.y,r:V.pending.r}:null;
+  let cat=els.cat.value;if(cat==="auto")cat=detectCat(text);
+  const who=els.author.value.trim()||p.client;db.author=who;
+  const n={id:uid(),ver:V.verId,t,frame,circle,cat,text,author:who,fixed:false,replies:[],created:Date.now(),img:""};
+  try{n.img=snapshot(n)}catch(e){}
+  p.notes.push(n);save();
+  els.ta.value="";V.pending=null;els.cat.value="auto";
+  renderAll();toast("ההערה נשמרה");
+}
+function renderAll(){renderHead();renderFilters();renderNotes();renderTimeline();renderPending();drawSvg();renderSide()}
+function renderHead(){
+  const p=proj(),h=els.head;h.textContent="";
+  const total=p.notes.length,fx=total-openCount(p);
+  const del=el("button",{class:"btn sm dng",text:"מחיקת פרויקט"});
+  del.addEventListener("click",()=>{if(del.dataset.s){delProject(p.id)}else{del.dataset.s=1;del.textContent="בטוחים? לחיצה נוספת תמחק הכול";setTimeout(()=>{del.textContent="מחיקת פרויקט";delete del.dataset.s},3500)}});
+  h.append(
+    el("div",{},el("h2",{text:p.name}),el("div",{class:"meta",text:p.client})),
+    el("div",{class:"meta"},"מחיר: ",el("b",{class:"mono",text:p.price?("₪"+Number(p.price).toLocaleString("en-US")):"—"})),
+    el("div",{class:"meta"},"מסירה: ",el("b",{class:"mono",text:p.due?fmtDue(p.due):"—"})),
+    el("div",{class:"prog"},el("span",{class:"meta"},"תוקנו ",el("b",{class:"mono",text:fx+"/"+total})),el("div",{class:"bar"},el("i",{style:"width:"+(total?Math.round(fx/total*100):0)+"%"}))),
+    el("div",{class:"vers"},...p.versions.map(v=>el("div",{class:"ver"+(v.id===p.cur?" on":""),onclick:()=>{if(v.id!==p.cur){p.cur=v.id;save();renderProject()}}},
+      el("img",{src:v.thumb||"",alt:""}),el("span",{},el("b",{text:v.label}),el("small",{class:"mono",text:fmtDate(v.date)})))),
+      CAN?el("button",{class:"btn sm",text:"+ גרסה חדשה",onclick:()=>$("#verFile").click()}):null,CAN?el("button",{class:"btn sm pri",text:"העתקת קישור ללקוח",onclick:async()=>{const u=location.origin+location.pathname+"?p="+p.token;toast((await copyText(u))?"הקישור ללקוח הועתק":"ההעתקה נחסמה")}}):null,CAN?del:null));
+}
+function renderFilters(){
+  const f=els.flt;f.textContent="";const p=proj();
+  const mk=(label,on,fn)=>el("button",{class:"chip"+(on?" on":""),text:label,onclick:fn});
+  const o=openCount(p),a=p.notes.length;
+  f.append(mk("פתוחות ("+o+")",V.filter==="open",()=>{V.filter="open";renderFilters();renderNotes()}),
+    mk("תוקנו ("+(a-o)+")",V.filter==="fixed",()=>{V.filter="fixed";renderFilters();renderNotes()}),
+    mk("הכול",V.filter==="all",()=>{V.filter="all";renderFilters();renderNotes()}),
+    el("span",{style:"width:1px;height:16px;background:var(--line);margin:0 2px"}),
+    mk("כל הקטגוריות",V.cat==="all",()=>{V.cat="all";renderFilters();renderNotes()}),
+    ...Object.keys(CATS).filter(k=>p.notes.some(n=>n.cat===k)).map(k=>mk(CATS[k],V.cat===k,()=>{V.cat=k;renderFilters();renderNotes()})));
+}
+function renderNotes(){
+  const p=proj(),box=els.list;box.textContent="";
+  $("#noteCount").textContent=p.notes.length;
+  let arr=p.notes.slice().sort((a,b)=>(a.ver===b.ver?0:p.versions.findIndex(v=>v.id===a.ver)-p.versions.findIndex(v=>v.id===b.ver))||a.t-b.t);
+  if(V.filter==="open")arr=arr.filter(n=>!n.fixed);else if(V.filter==="fixed")arr=arr.filter(n=>n.fixed);
+  if(V.cat!=="all")arr=arr.filter(n=>n.cat===V.cat);
+  if(!arr.length){box.append(el("div",{class:"nonotes",text:p.notes.length?"אין הערות בסינון הזה":"עדיין אין הערות. עצרו על פריים, סמנו עיגול וכתבו מה לתקן."}));return}
+  const f=els.video?curFrame():-1;
+  for(const n of arr){
+    const vl=(p.versions.find(v=>v.id===n.ver)||{}).label||"";
+    const rep=el("input",{placeholder:"תגובה..."});
+    const sendRep=()=>{const t=rep.value.trim();if(!t)return;n.replies.push({who:db.author||p.client,text:t,date:Date.now()});save();renderNotes()};
+    rep.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendRep()}});
+    const lastVer=p.versions[p.versions.length-1];
+    box.append(el("div",{class:"note"+(n.frame===f&&n.ver===V.verId?" cur":""),"data-frame":n.frame},
+      el("div",{class:"t"},
+        el("img",{src:n.img||"",alt:"",title:"קפיצה לפריים",onclick:()=>gotoNote(n)}),
+        el("div",{class:"body"},
+          el("div",{class:"tags"},el("span",{class:"tag "+(n.fixed?"f":"o"),text:n.fixed?"תוקן":"פתוח"}),el("span",{class:"tag c",text:CATS[n.cat]||"אחר"}),
+            el("span",{class:"mono",onclick:()=>gotoNote(n),style:"cursor:pointer",text:fmtT(n.t)+" · #"+n.frame}),el("span",{text:vl})),
+          el("div",{class:"tx",text:n.text}),
+          el("div",{class:"tags"},"נכתב על ידי ",el("b",{text:n.author})))),
+      n.replies.length?el("div",{class:"reps"},...n.replies.map(r=>el("div",{},el("b",{text:r.who+": "}),r.text," ",el("small",{class:"mono",text:fmtDate(r.date)})))):null,
+      el("div",{class:"reply"},rep,el("button",{class:"btn sm",text:"שלח",onclick:sendRep})),
+      CAN?el("div",{class:"acts"},
+        el("button",{class:"btn sm",text:n.fixed?"פתיחה מחדש":"סימון כתוקן",onclick:()=>{
+          n.fixed=!n.fixed;
+          if(n.fixed)n.replies.push({who:db.author||p.client,text:"תוקן בגרסה "+(lastVer.label.replace("v","")),date:Date.now()});
+          save();renderAll()}}),
+        el("button",{class:"btn sm dng",text:"מחיקה",onclick:()=>{p.notes=p.notes.filter(x=>x!==n);save();renderAll()}})):null));
+  }
+}
+async function gotoNote(n){
+  const p=proj();
+  if(n.ver!==V.verId){p.cur=n.ver;save();await renderProject()}
+  const v=els.video;v.pause();
+  const go=()=>{v.currentTime=(n.frame+0.5)/V.fps};
+  if(v.readyState>=1)go();else v.addEventListener("loadedmetadata",go,{once:true});
+}
+function renderTimeline(){
+  const tl=els.tl;if(!tl||!V.dur)return;
+  tl.querySelectorAll(".mk").forEach(m=>m.remove());
+  const p=proj();
+  for(const n of p.notes)if(n.ver===V.verId){
+    const m=el("div",{class:"mk"+(n.fixed?" fx":""),title:fmtT(n.t)+" · "+n.text});
+    m.style.left=(n.t/V.dur*100)+"%";
+    m.addEventListener("pointerdown",e=>e.stopPropagation());
+    m.addEventListener("click",e=>{e.stopPropagation();gotoNote(n)});
+    tl.append(m);
+  }
+}
+function delProject(id){
+  const p=db.projects.find(x=>x.id===id);if(!p)return;
+  db.projects=db.projects.filter(x=>x.id!==id);
+  db.active=db.projects.length?db.projects[0].id:null;save();
+  if(V.url)URL.revokeObjectURL(V.url);
+  db.active?openProject(db.active):(renderSide(),renderSetup());
+}
+
+/* ---------- export ---------- */
+function listText(p,onlyOpen){
+  const lines=[];
+  const arr=p.notes.filter(n=>!onlyOpen||!n.fixed).sort((a,b)=>a.t-b.t);
+  arr.forEach((n,i)=>{
+    const vl=(p.versions.find(v=>v.id===n.ver)||{}).label||"";
+    lines.push((i+1)+". "+fmtShort(n.t)+" | פריים "+n.frame+" | "+(CATS[n.cat]||"אחר")+" | "+n.text+(onlyOpen?"":" | "+(n.fixed?"תוקן":"פתוח")+" | "+vl));
+  });
+  return lines;
+}
+async function copyOpen(){
+  const p=proj();const lines=listText(p,true);
+  if(!lines.length){toast("אין הערות פתוחות להעתקה");return}
+  const text="תיקונים לסרטון \""+p.name+"\" ("+p.client+"), גרסה "+((p.versions.find(v=>v.id===p.cur)||{}).label||"")+"\n"
+    +"פורמט: זמן | מספר פריים | קטגוריה | התיקון\n\n"+lines.join("\n");
+  toast((await copyText(text))?("הועתקו "+lines.length+" תיקונים פתוחים"):"ההעתקה נחסמה בדפדפן");
+}
+function saveFile(){
+  const p=proj();
+  const text="תיקונים · "+p.client+" · "+p.name+"\nמחיר: "+(p.price||"-")+" | מסירה: "+(fmtDue(p.due)||"-")+"\n\n"+(listText(p,false).join("\n")||"אין הערות");
+  const a=el("a",{href:URL.createObjectURL(new Blob(["﻿"+text],{type:"text/plain;charset=utf-8"})),download:(p.client+"-"+p.name+"-notes.txt").replace(/[\/\\:*?"<>|]/g,"_")});
+  document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("הקובץ נשמר");
+}
+
+/* ---------- global ---------- */
+$("#newProj").addEventListener("click",()=>{if(els.video)els.video.pause();renderSetup(true)});
+$("#verFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";const p=proj();if(!f||!p)return;
+  toast("שומר גרסה חדשה...");
+  try{const v=await makeVersion(f,p.versions.length+1);p.versions.push(v);p.cur=v.id;save();renderProject();renderSide();toast("נוספה גרסה "+v.label)}
+  catch(err){toast("לא הצלחתי לשמור את הגרסה")}
+});
+document.addEventListener("keydown",e=>{
+  const t=e.target,tag=t&&t.tagName;
+  const typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT";
+  if(typing||!els.video||!proj()||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==="ArrowLeft"){e.preventDefault();step(e.shiftKey?-10:-1)}
+  else if(e.key==="ArrowRight"){e.preventDefault();step(e.shiftKey?10:1)}
+  else if(e.key===" "){e.preventDefault();togglePlay()}
+  else if(e.key==="Enter"){e.preventDefault();els.video.pause();els.ta.focus()}
+});
+(async function init(){
+  $("#main").append(el("div",{class:"empty",text:"טוען..."}));
+  try{const s=JSON.parse(localStorage.getItem("cn.ui")||"null");if(s){db.active=s.active||null;db.author=s.author||""}}catch(e){}
+  db.projects=[];
+  if(!CAN){
+    document.querySelector(".side").style.display="none";
+    document.querySelector(".app").style.gridTemplateColumns="1fr";
+    $("#newProj").style.display="none";
+  }else if(!db.author)db.author="תומר";
+  if(CAN&&!CODE)askCode();else poll();
+  setInterval(()=>{if(VIEW!=="code")poll()},6000);
+})();
+})();
+</script>
+</body>
+</html>
