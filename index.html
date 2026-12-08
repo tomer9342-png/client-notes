@@ -316,10 +316,10 @@ async function compressVideo(blob){
   const portrait=vt.displayHeight>vt.displayWidth;
   const audioBits=128000,budget=44*MB*8;
   const videoBits=Math.max(250000,Math.min(8000000,Math.floor(budget/dur-audioBits)));
-  const short=videoBits>=1500000?720:videoBits>=700000?540:videoBits>=400000?432:360;
-  let h=portrait?Math.round(short*16/9):short;h-=h%2;
+  let short=videoBits>=3000000?1080:videoBits>=1500000?720:videoBits>=700000?540:videoBits>=400000?432:360;
+  short=Math.min(short,vt.displayWidth,vt.displayHeight);short-=short%2;
   const output=new mb.Output({format:new mb.Mp4OutputFormat(),target:new mb.BufferTarget()});
-  const conv=await mb.Conversion.init({input,output,video:{height:h,bitrate:videoBits,codec:"avc"},audio:{bitrate:audioBits,codec:"aac"}});
+  const conv=await mb.Conversion.init({input,output,video:{...(portrait?{width:short}:{height:short}),bitrate:videoBits,codec:"avc"},audio:{bitrate:audioBits,codec:"aac"}});
   if(!conv.isValid)throw new Error("הדחיסה לא נתמכת עבור הקובץ הזה");
   conv.onProgress=p=>stage("דוחס את הסרטון... "+Math.round(p*100)+"%");
   await conv.execute();
